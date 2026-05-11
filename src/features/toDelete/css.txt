@@ -1,0 +1,41 @@
+שליחת מייל למתענינים שדירה נמכרה
+private void SendSoldAppartmentEmail(string appartmentName, List<string> interestedUsersEmails)
+{
+    // 1. הגדרת נושא ותוכן המייל
+    string subject = $"הדירה {appartmentName} נמכרה!";  // נושא המייל, מציין שהדירה נמכרה
+    string body = $"שלום,\n\nרצינו לעדכן אותך כי הדירה {appartmentName} אשר התעניינת בה נמכרה. אנו מצטערים שאין יותר אפשרות לרכוש אותה.\n\nתודה רבה,\nצוות המכירות.";  // תוכן המייל
+
+    // 2. הגדרת שרת SMTP לשליחת המייל
+    SmtpClient smtpClient = new SmtpClient("smtp.gmail.com")
+    {
+        Port = 587,  // פורט SMTP של גוגל (587) לשליחה מאובטחת
+        Credentials = new NetworkCredential("comp.gur.std@gmail.com", "gurstd025380187"),  // הגדרת פרטי החשבון של השולח
+        EnableSsl = true  // מאפשר הצפנת SSL לחיבור מאובטח
+    };
+
+    // 3. שליחה של מייל לכל המתעניינים
+    foreach (var email in interestedUsersEmails)
+    {
+        // יצירת אובייקט של MailMessage שמתאר את המייל שיישלח
+        MailMessage mail = new MailMessage
+        {
+            From = new MailAddress("comp.gur.std@gmail.com"),  // כתובת השולח
+            Subject = subject,  // נושא המייל
+            Body = body,  // תוכן המייל
+            IsBodyHtml = true  // מאפשר לכתוב את תוכן המייל ב-HTML
+        };
+
+        mail.To.Add(email);  // הוספת כתובת מייל של מתעניין
+
+        try
+        {
+            smtpClient.Send(mail);  // שליחת המייל
+            Console.WriteLine($"Email sent to {email}");  // הדפסת הודעת הצלחה
+        }
+        catch (Exception ex)
+        {
+            // במקרה של שגיאה בשליחה, הדפסת הודעת שגיאה
+            Console.WriteLine($"Error sending email to {email}: {ex.Message}");
+        }
+    }
+}

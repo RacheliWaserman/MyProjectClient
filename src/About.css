@@ -1,0 +1,91 @@
+/* src/features/projects/About.css */
+.about-page {
+  min-height: 100vh;
+  padding: 40px 20px;
+  background-color: #fff;
+  font-family: "Assistant", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  direction: rtl;
+}
+
+.about-header {
+  text-align: center;
+  margin-bottom: 40px;
+  animation: fadeIn 1s ease-in-out;
+}
+
+.about-header h1 {
+  font-size: 2.5rem;
+  color: #030303;
+  margin-bottom: 12px;
+}
+
+.about-header p {
+  font-size: 1.1rem;
+  color: #222121;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.about-card {
+  position: relative;
+  height: 400px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+  transition: transform 0.6s ease, box-shadow 0.4s ease;
+  will-change: transform;
+  opacity: 0;
+  animation: fadeInCard 0.8s forwards;
+}
+
+.about-card:hover {
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+}
+
+.about-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(46, 170, 170, 0.9), rgba(0, 122, 122, 0.5));
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  border: 2px solid #e8ca6a;
+  box-sizing: border-box;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.about-card:hover .about-overlay {
+  opacity: 1;
+}
+
+.about-overlay h2 {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+}
+
+.about-overlay p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Fade-in אנימציה */
+@keyframes fadeIn {
+  0% { opacity: 0; transform: scale(0.95);}
+  100% { opacity: 1; transform: scale(1);}
+}
+
+@keyframes fadeInCard {
+  0% { opacity: 0; transform: translateY(30px);}
+  100% { opacity: 1; transform: translateY(0);}
+}

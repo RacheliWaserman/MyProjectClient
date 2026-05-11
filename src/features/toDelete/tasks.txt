@@ -1,0 +1,551 @@
+משימות:
+לפניני!
+1. איך כותבים בריאקט פונקצית PUT עם שליחה של שתי משתנים
+3. לטפל בתאריך לידה שנמצא בפרטי מתעניין
+
+
+
+code:
+2. להעביר סטטוס מתעניין ללקוח כאשר דירה נמכרה
+4. להוסיף אופציה שכל מתעניין יכול לראות את הדירות שהתעניין בהם
+5. לבדוק למה בגרף השלישי לא מציג את הנתונים
+6. לבדוק שאותו מתעניין לא יתעניין באותה דירה יותר מפעם אחת
+
+style:
+1. להחליף לצבע זהב את הנב-בר של הדף שנמצאים עליו עכשיו
+2. להחליף לחלון קופץ את הצגת דירות המתענינים
+
+:קוד בשליטה
+1. להעביר אקסל לדתא בייס
+2. לשלוח מייל לכל המתענינים כשדירה נמכרה
+
+
+
+
+finish:
+7. להוסיף פונקציה הצגת הקונה בדירות, פונקציית הצגת מתעניין עובדת בסואגר ובריאקט הכי שארפ נתקע
+להציג לכל דירה את המתענינים שלה - מוצג בסואגר אך לא בריאקט
+להציג לכל מתעניין את הדירות שהוא מתעניין בהם - אך לא תמיד עובד
+1. לבדוק למה לא מוסיף מתעניין, דירות מתעניין, וטופס התענינות
+
+
+/*
+import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import NavManager from "./NavManager";
+
+export default function DetailsForManager() {
+    const [view, setView] = useState(null);
+    const [data, setData] = useState([]);
+    const [search, setSearch] = useState("");
+    const [currentAppartmentId, setCurrentAppartmentId] = useState("");
+    const [currentLeadName, setCurrentLeadName] = useState("");
+    const [apartments, setApartments] = useState([]); // הגדרת apartments
+    const [showModal, setShowModal] = useState(false); // הגדרת setShowModal
+
+    const loadData = (type) => {
+        setView(type);
+        let url = "";
+        if (type === "leads")
+            url = "https://localhost:7199/api/LeadDetails/getAllLeadsDetails";
+        if (type === "customers")
+            url = "https://localhost:7199/api/BuyerDetails/getAllBuyerDetails";
+        if (type === "apartments")
+            url = "https://localhost:7199/api/Appartment/getallAppartments";
+
+        axios.get(url).then((res) => setData(res.data));
+    };
+
+    const filteredData = useMemo(() => {
+        return data.filter((item) =>
+            JSON.stringify(item).toLowerCase().includes(search.toLowerCase())
+        );
+    }, [data, search]);
+
+    const getAllAppartmentsForCurrentLead = async (leadId, lastName, firstName) => {
+        try {
+            const res = await axios.get(
+                "https://localhost:7199/api/Leads/GetAllLeadAppartments",
+                {
+                    params: { leadId },
+                }
+            );
+            setData(res.data || []);
+            setView("leadAppartments");
+            setCurrentLeadName(`${firstName} ${lastName}`);
+        } catch (err) {
+            console.error(err);
+            setData([]);
+        }
+    };
+
+    const getAllLeadsOrBuyersOfCurrentAppartment = async (appartmentId, appartmentStatus) => {
+        try {
+            if (appartmentStatus === true) {
+                const res = await axios.get(
+                    "https://localhost:7199/api/Leads/GetAllLeadOfCurrentAppartments",
+                    { params: { appartmentId: appartmentId } }
+                );
+                setData(res.data); // מחליף לנתוני מתעניינים
+                setView("leadsAppartment");
+                setCurrentAppartmentId(appartmentId);
+            } else if (appartmentStatus === false) {
+                const res = await axios.get(
+                    "https://localhost:7199/api/BuyerDetails/GetBuyerDetails",
+                    { params: { appartmentId: appartmentId } }
+                );
+                setData([res.data]); // מחליף לנתוני לקוח
+                setView("customer");
+                setCurrentAppartmentId(appartmentId);
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const performanceReport = () => {
+        const sold = apartments.filter((a) => a.status === false).length;
+        const available = apartments.filter((a) => a.status === true).length;
+        setData([
+            { metric: "פנויות", value: available },
+            { metric: "נמכרות", value: sold },
+        ]);
+        setView("performanceReport");
+    };
+
+    const marketAnalysis = () => {
+        const prices = apartments.map((a) => a.price);
+        const avg = prices.reduce((a, b) => a + b, 0) / prices.length;
+        setData([{ metric: "ממוצע מחירים", value: avg.toFixed(0) }]);
+        setView("marketAnalysis");
+    };
+
+    const salesSimulation = () => {
+        const revenue = apartments
+            .filter((a) => a.status === false)
+            .reduce((sum, a) => sum + a.price, 0);
+        setData([{ metric: "סה״כ הכנסות", value: `₪${revenue}` }]);
+        setView("salesSimulation");
+    };
+
+    const exportLeads = () => {
+        if (!data || data.length === 0) {
+            alert("אין מתעניינים לייצוא");
+            return;
+        }
+
+        const csv =
+            "שם,טלפון\n" +
+            data
+                .map((l) => `${l.firstName} ${l.lastName},${l.phone ?? ""}`)
+                .join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "interested-leads.csv";
+        a.click();
+
+        URL.revokeObjectURL(url);
+    };
+
+    const exportAppartments = () => {
+        if (!apartments || apartments.length === 0) {
+            alert("אין דירות לייצוא");
+            return;
+        }
+
+        const csv =
+            "ID,סטטוס,מחיר\n" +
+            apartments
+                .map((a) => `${a.id},${a.status ? "פנוי" : "נמכר"},${a.price}`)
+                .join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "appartments.csv";
+        a.click();
+
+        URL.revokeObjectURL(url);
+    };
+
+    const exportCustomers = () => {
+        if (!data || data.length === 0) {
+            alert("אין לקוחות לייצוא");
+            return;
+        }
+
+        const csv =
+            "שם,טלפון,דוא״ל\n" +
+            data
+                .map((c) => `${c.firstName} ${c.lastName},${c.phone ?? ""},${c.email ?? ""}`)
+                .join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "customers.csv";
+        a.click();
+
+        URL.revokeObjectURL(url);
+    };
+
+    return (
+        <div className="detailsForManager-Page">
+            <header className="details-header">
+                <div>
+                    <h1>צפיה בנתונים</h1>
+                    <p>בחר סוג נתונים להצגה</p>
+                </div>
+                <NavManager />
+            </header>
+
+            {/* כפתורי בחירה */}
+            <div className="manager-actions-bar">
+                <button className="manager-button" onClick={() => loadData("leads")}>
+                    מתעניינים
+                </button>
+                <button className="manager-button" onClick={() => loadData("customers")}>
+                    לקוחות
+                </button>
+                <button className="manager-button" onClick={() => loadData("apartments")}>
+                    דירות
+                </button>
+
+                {/* כפתורי מנהל */}
+                <button className="manager-button" onClick={performanceReport}>
+                    דוח ביצועים
+                </button>
+
+                <button className="manager-button" onClick={marketAnalysis}>
+                    ניתוח שוק
+                </button>
+
+                <button className="manager-button" onClick={salesSimulation}>
+                    סימולציית הכנסות
+                </button>
+
+                <button className="manager-button" onClick={() => setShowModal(true)}>
+                    CRM מתעניינים
+                </button>
+                <button className="manager-button" onClick={exportLeads}>
+                    יצוא מתעניינים
+                </button>
+                <button className="manager-button" onClick={exportAppartments}>
+                    יצוא דירות
+                </button>
+                <button className="manager-button" onClick={exportCustomers}>
+                    יצוא לקוחות
+                </button>
+            </div>
+
+            {/* הצגת הנתונים */}
+            {view && (
+                <div className="table-wrapper">
+                    {view === "performanceReport" && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>מדד</th>
+                                    <th>ערך</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.map((item, i) => (
+                                    <tr key={i}>
+                                        <td>{item.metric}</td>
+
+                                        <td>{item.value}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
+
+                    {view === "marketAnalysis" && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>מדד</th>
+                                    <th>ערך</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.map((item, i) => (
+                                    <tr key={i}>
+                                        <td>{item.metric}</td>
+                                        <td>{item.value}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
+
+                    {view === "salesSimulation" && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>מדד</th>
+                                    <th>ערך</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.map((item, i) => (
+                                    <tr key={i}>
+                                        <td>{item.metric}</td>
+                                        <td>{item.value}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
+
+                    {/* הצגת דירות */}
+                    {view === "apartments" && (
+                        <div className="table-wrapper">
+                            <h2>דירות</h2>
+                            {filteredData.length === 0 ? (
+                                <div className="no-results">לא נמצאו נתונים</div>
+                            ) : (
+                                <table className="apartments-table">
+                                    <thead>
+                                        <tr>
+                                            {Object.keys(filteredData[0]).map((key) => (
+                                                <th key={key}>{key}</th>
+                                            ))}
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {filteredData.map((item, i) => (
+                                            <tr key={i}>
+                                                {Object.entries(item).map(([key, val], j) => (
+                                                    <td key={j}>
+                                                        {key === "status" ? (
+                                                            <span
+                                                                className={val ? "status-chip available" : "status-chip sold"}
+                                                            >
+                                                                {val ? "פנוי" : "נמכר"}
+                                                            </span>
+                                                        ) : (
+                                                            String(val)
+                                                        )}
+                                                    </td>
+                                                ))}
+                                                <td>
+                                                    <button
+                                                        className="manager-button"
+                                                        onClick={() => getAllLeadsOrBuyersOfCurrentAppartment(item.id, item.status)}
+                                                    >
+                                                        מתעניינים / לקוחות
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    )}
+
+                    {/* מתעניינים */}
+                    {view === "leads" && (
+                        <div className="table-wrapper">
+                            <h2>מתעניינים</h2>
+                            {filteredData.length === 0 ? (
+                                <div className="no-results">לא נמצאו נתונים</div>
+                            ) : (
+                                <table className="apartments-table">
+                                    <thead>
+                                        <tr>
+                                            {Object.keys(filteredData[0]).map((key) => (
+                                                <th key={key}>{key}</th>
+                                            ))}
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {filteredData.map((item, i) => (
+                                            <tr key={i}>
+                                                {Object.values(item).map((val, j) => (
+                                                    <td key={j}>{String(val)}</td>
+                                                ))}
+                                                <td>
+                                                    <button
+                                                        className="manager-button"
+                                                        onClick={() => getAllAppartmentsForCurrentLead(item.id, item.lastName, item.firstName)}
+                                                    >
+                                                        הצג דירות
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    )}
+
+                    {/* מתעניינים לדירה נוכחית */}
+                    {view === "leadsAppartment" && (
+                        <div className="table-wrapper">
+                            <h2>מתעניינים לדירה {currentAppartmentId}</h2>
+                            {filteredData.length === 0 ? (
+                                <div className="no-results">לא נמצאו נתונים</div>
+                            ) : (
+                                <table className="apartments-table">
+                                    <thead>
+                                        <tr>
+                                            {Object.keys(filteredData[0]).map((key) => (
+                                                <th key={key}>{key}</th>
+                                            ))}
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {filteredData.map((item, i) => (
+                                            <tr key={i}>
+                                                {Object.entries(item).map(([key, val], j) => (
+                                                    <td key={j}>{String(val)}</td>
+                                                ))}
+                                                <td>
+                                                    <button
+                                                        className="manager-button"
+                                                        onClick={() => sendContactLead(item.id)}
+                                                    >
+                                                        הצג טופס
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    )}
+
+                    {/* דירות למתעניין נוכחי */}
+                    {view === "leadAppartments" && (
+                        <div className="table-wrapper">
+                            <h2>דירות למתעניין {currentLeadName}</h2>
+                            {filteredData.length === 0 ? (
+                                <div className="no-results">לא נמצאו נתונים</div>
+                            ) : (
+                                <table className="apartments-table">
+                                    <thead>
+                                        <tr>
+                                            {Object.keys(filteredData[0]).map((key) => (
+                                                <th key={key}>{key}</th>
+                                            ))}
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {filteredData.map((item, i) => (
+                                            <tr key={i}>
+                                                {Object.entries(item).map(([key, val], j) => (
+                                                    <td key={j}>{String(val)}</td>
+                                                ))}
+                                                <td>
+                                                    <button
+                                                        className="manager-button"
+                                                        onClick={() => sendContactLead(item.id)}
+                                                    >
+                                                        הצג טופס
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    )}
+
+                    {/* לקוחות */}
+                    {view === "customers" && (
+                        <div className="table-wrapper">
+                            <h2>לקוחות</h2>
+                            {filteredData.length === 0 ? (
+                                <div className="no-results">לא נמצאו נתונים</div>
+                            ) : (
+                                <table className="apartments-table">
+                                    <thead>
+                                        <tr>
+                                            {Object.keys(filteredData[0]).map((key) => (
+                                                <th key={key}>{key}</th>
+                                            ))}
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {filteredData.map((item, i) => (
+                                            <tr key={i}>
+                                                {Object.entries(item).map(([key, val], j) => (
+                                                    <td key={j}>{String(val)}</td>
+                                                ))}
+                                                <td>
+                                                    <button className="manager-button">הצג חוזה</button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    )}
+
+                    {/* לקוח מסוים */}
+                    {view === "customer" && (
+                        <div className="table-wrapper">
+                            <h2>פרטי לקוח לדירה {currentAppartmentId}</h2>
+                            {filteredData.length === 0 ? (
+                                <div className="no-results">לא נמצאו נתונים</div>
+                            ) : (
+                                <table className="apartments-table">
+                                    <thead>
+                                        <tr>
+                                            {Object.keys(filteredData[0]).map((key) => (
+                                                <th key={key}>{key}</th>
+                                            ))}
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {filteredData.map((item, i) => (
+                                            <tr key={i}>
+                                                {Object.entries(item).map(([key, val], j) => (
+                                                    <td key={j}>{String(val)}</td>
+                                                ))}
+                                                <td>
+                                                    <button className="manager-button">הצג חוזה</button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    )}
+
+                    {/* טופס התעניינות */}
+                    {view === "lead" && (
+                        <div className="lead-form">
+                            {/* הצג את טופס ההתעניינות כאן */}
+                            <h2>הנה כבר זה מגיע...</h2>
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+*/
