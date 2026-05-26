@@ -73,13 +73,13 @@ export default function LeadAppartments() {
 
                 {/* ניווט */}
                 <div style={{ marginBottom: "20px" }}>
-                    <button style={buttonStyle("/")} onClick={() => navigate("/")}>
+                    <button style={buttonStyle("/")} onClick={() => navigate("/projects")}>
                         פרויקטים
                     </button>
 
-                    <button style={buttonStyle("/lead-history")} onClick={() => navigate("/lead-history")}>
+                    {/* <button style={buttonStyle("/lead-history")} onClick={() => navigate("/lead-history")}>
                         היסטוריה
-                    </button>
+                    </button> */}
                 </div>
 
                 {/* חיפוש */}

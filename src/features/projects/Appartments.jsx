@@ -33,19 +33,6 @@ export default function Appartments() {
         setFilters((prev) => ({ ...prev, [name]: value }));
     };
 
-// const viewLeadApartments = async (leadId) => {
-//     try {
-//         const res = await axios.get("https://localhost:7199/api/Leads/GetAllLeadAppartments", {
-//             params: { leadId }
-//         });
-//         setAppartments(res.data); // או סטייט נפרד אם רוצים לא לערבב עם הדירות הרגילות
-//         setView("leadAppartments"); // מצב מיוחד להצגה
-//     } catch (err) {
-//         console.error("Error loading lead appartments:", err);
-//         alert("שגיאה בטעינת הדירות של המתעניין");
-//     }
-// };
-
     const filteredApartments = useMemo(() => {
         const buildingsOfProject = buildings.filter(b => b.projectId === numericProjectId).map(b => b.id);
         return appartments.filter(apt => buildingsOfProject.includes(apt.buildingId))
@@ -71,8 +58,7 @@ export default function Appartments() {
         const birthDateForServer = interestedPerson.birthDate.toISOString();
 
         try {
-            // 1. שליחה לשרת
-            const response = await axios.put(
+            await axios.put(
                 "https://localhost:7199/api/Leads/AddLead",
                 { ...interestedPerson, birthDate: birthDateForServer },
                 {
@@ -84,14 +70,25 @@ export default function Appartments() {
                     }
                 }
             );
-            alert("טופס המתעניין נשלח בהצלחה!");
+
+            alert(
+                "ההתעניינות נקלטה בהצלחה!\n" +
+                "ניצור איתך קשר בהקדם.\n\n" +
+                "לפרטים נוספים: 03-1234567"
+            );
+
             setShowForm(false);
             setSelectedApartment(null);
         }
         catch (error) {
             console.error("FULL ERROR:", error);
             console.log("SERVER RESPONSE:", error.response?.data);
-            const message = error.response?.data?.message || error.response?.data || "שגיאה בהוספת מתעניין.";
+
+            const message =
+                error.response?.data?.message ||
+                error.response?.data ||
+                "שגיאה בהוספת מתעניין.";
+
             alert(message);
         }
     };
@@ -141,7 +138,7 @@ export default function Appartments() {
                             <button
                                 className="project-button"
                                 style={{ backgroundColor: location.pathname === "/" ? "#e8ca6a" : "#2aa3a3" }}
-                                onClick={() => navigate("/")}
+                                onClick={() => navigate("/projects")}
                             >
                                 לפרויקטים
                             </button>
@@ -152,12 +149,6 @@ export default function Appartments() {
                             >
                                 אודות
                             </button>
-                            {/* <button
-    className="manager-button"
-    onClick={() => viewLeadApartments(interestedPerson.Id)}
->
-    הצג כל הדירות שהתעניינתי בהן
-</button> */}
                         </>
                     )}
                 </div>
@@ -199,7 +190,6 @@ export default function Appartments() {
                         <option value="true">פנויה</option>
                         <option value="false">נמכרה</option>
                     </select>
-                    {/* קומה, מספר חדרים, גודל, מחיר סופי, סוכה, סטטווס */}
                 </div>
             </section>
 
@@ -356,13 +346,6 @@ export default function Appartments() {
                             <input type="text" placeholder="הכנס מצב סוכה" value={selectedApartment.succah ? "✔️" : "✖️"}
                                 onChange={e => setSelectedApartment(prev => ({ ...prev, succah: e.target.value == "✔️" ? true : false }))} />
                         </div>
-
-                        {/* <div className="input-group">
-                            <label>סטטוס דירה:</label>
-                            <input type="text" placeholder="הכנס סטטוס דירה" value={selectedApartment.status ? "פנויה" : "נמכרה"}
-                                onChange={e => setSelectedApartment(prev => ({ ...prev, status: e.target.value == "פנויה" ? true : false }))} />
-                        </div> */}
-
                         <div className="modal-buttons">
                             <button className="save-button" onClick={handleUpdateApartment}>שמור שינויים</button>
                             <button className="back-button" onClick={() => setShowForm(false)}>חזור</button>
@@ -370,35 +353,6 @@ export default function Appartments() {
                     </div>
                 </div>
             )}
-
-            {/* {view === "leadAppartments" && appartments.length > 0 && (
-    <table className="apartments-table">
-        <thead>
-            <tr>
-                <th>מס' דירה</th>
-                <th>בניין</th>
-                <th>קומה</th>
-                <th>מספר חדרים</th>
-                <th>גודל (מ"ר)</th>
-                <th>מחיר</th>
-                <th>סטטוס</th>
-            </tr>
-        </thead>
-        <tbody>
-            {appartments.map((apt) => (
-                <tr key={apt.id}>
-                    <td>{apt.id}</td>
-                    <td>{apt.buildingId}</td>
-                    <td>{apt.floor}</td>
-                    <td>{apt.numOfRooms}</td>
-                    <td>{apt.appartmentSize}</td>
-                    <td>{apt.price.toLocaleString()}</td>
-                    <td>{apt.status ? "פנוי" : "נמכר"}</td>
-                </tr>
-            ))}
-        </tbody>
-    </table>
-)} */}
         </div>
     );
 }
