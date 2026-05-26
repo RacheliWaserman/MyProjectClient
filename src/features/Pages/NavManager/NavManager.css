@@ -1,0 +1,222 @@
+/* ===========================
+   בסיס עמוד Manage
+=========================== */
+
+.apartments-page {
+  min-height: 100vh;
+  background: #ffffff;
+  padding: 40px 20px;
+  direction: rtl;
+  font-family: "Assistant", system-ui, sans-serif;
+}
+
+.apartments-page header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.apartments-page h1 {
+  margin: 0;
+  font-size: 2rem;
+  color: #030303;
+}
+
+/* ===========================
+   גריד דירות
+=========================== */
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+/* כרטיס דירה */
+.project-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #f8f8f8;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+}
+
+/* מצב קטן */
+.small-card {
+  height: 220px;
+}
+
+/* שכבת מידע */
+.project-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 172, 172, 0.9), rgba(0, 0, 0, 0.2));
+  color: white;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.project-overlay h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.project-overlay p {
+  margin: 2px 0;
+  font-size: 0.95rem;
+}
+
+/* כפתור עריכה */
+.project-card button {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #e8ca6a;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.project-card button:hover {
+  transform: scale(1.05);
+}
+
+/* ===========================
+   עריכה
+=========================== */
+
+.project-card input {
+  display: block;
+  width: 90%;
+  margin: 6px auto;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+/* ===========================
+   מודאל
+=========================== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal {
+  background: #fff;
+  width: 420px;
+  max-width: 90%;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.modal h2 {
+  margin-top: 0;
+  color: #00acac;
+}
+
+.modal button {
+  background: #00acac;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.2s;
+}
+
+.modal button:hover {
+  background: #009090;
+}
+
+/* ===========================
+   NavManager
+=========================== */
+
+.nav-manager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* כפתורי ניווט בסיס */
+.manager-button {
+  background: #ffffff;
+  border: 2px solid #00acac;
+  color: #030303;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.25s ease;
+}
+
+.manager-button:hover {
+  border-color: #e8ca6a;
+  transform: translateY(-2px);
+}
+
+/* כפתור פעיל */
+.project-button {
+  background: #00acac;
+  color: white;
+  border: 2px solid #00acac;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+
+/* כפתור יציאה */
+.manager-button.logout {
+  border-color: #f44336;
+  color: #f44336;
+}
+
+.manager-button.logout:hover {
+  background: #f44336;
+  color: white;
+}
+
+/* ===========================
+   actions תחתונות
+=========================== */
+
+.management-actions {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.management-actions button {
+  background: #e8ca6a;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.management-actions button:hover {
+  transform: translateY(-2px);
+}

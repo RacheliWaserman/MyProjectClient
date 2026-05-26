@@ -2,8 +2,9 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { addProject, setIsManager } from "./ProjectSlice";
-import NavManager from "./NavManager";
+import { addProject, setIsManager } from "../../Store/ProjectSlice";
+import NavManager from "../NavManager/NavManager";
+import "./Projects.css";
 
 /**
  * קומפוננטת Projects - מציגה את רשימת הפרויקטים ומאפשרת כניסה כמנהל

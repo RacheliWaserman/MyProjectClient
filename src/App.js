@@ -1,17 +1,16 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import './App.css';
-import Projects from './features/projects/Projects';
-import Appartments from './features/projects/Appartments';
-import DetailsForManager from './features/projects/DetailsForManager';
-import NavManager from './features/projects/NavManager';
-import ManagerReports from './features/projects/ManagerReports';
-import Manage from './features/projects/Manage';
-import About from './features/projects/About';
-import AdsPopup from './features/projects/AdsPopup';
-import { Bot } from './features/projects/Bot';
-import Calendar from './features/projects/Calendar';
-import LeadAppartments from './features/projects/LeadAppartments';
-import LuxuryLanding from './features/projects/LuxuryLanding';
+import Projects from './features/Pages/Projects/Projects';
+import DetailsForManager from './features/Pages/DetailsForManager/DetailsForManager';
+import NavManager from './features/Pages/NavManager/NavManager';
+import About from './features/Pages/About/About';
+import Calendar from './features/Pages/Calendar/Calendar';
+import ManagerReports from './features/Pages/ManagerReports/ManagerReports';
+import LeadAppartments from './features/Pages/LeadAppartments/LeadAppartments';
+import LuxuryLanding from './features/Pages/LuxuryLanding/LuxuryLanding';
+import Appartments from './features/Pages/Appartments/Appartments';
+import AdsPopup from './features/Pages/AdsPopup/AdsPopup';
+// import Bot from './features/Pages/Bot/Bot';
 
 function App() {
 
@@ -31,7 +30,7 @@ function App() {
 
       <AdsPopup />
 
-      <Bot></Bot>
+      {/* <Bot></Bot> */}
 
     </div>
   );

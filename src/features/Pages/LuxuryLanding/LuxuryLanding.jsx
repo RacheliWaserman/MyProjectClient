@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import "../LuxuryLanding.css";
+import "./LuxuryLanding.css";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 

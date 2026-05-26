@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import axios from "axios";
-import NavManager from "./NavManager";
+import NavManager from "../NavManager/NavManager";
+import "./Manage.css";
 
 function Manage() {
   const [apartments, setApartments] = useState([]);

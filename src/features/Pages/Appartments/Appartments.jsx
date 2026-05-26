@@ -2,8 +2,9 @@ import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { setIsManager } from "./ProjectSlice";
-import NavManager from "./NavManager";
+import { setIsManager } from "../../Store/ProjectSlice";
+import NavManager from "../NavManager/NavManager";
+import "./Appartments.css";
 
 export default function Appartments() {
     const navigate = useNavigate();

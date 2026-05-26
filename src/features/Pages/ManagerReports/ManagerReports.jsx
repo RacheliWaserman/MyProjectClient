@@ -4,8 +4,8 @@ import {
     BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
     PieChart, Pie, Cell, LineChart, Line, Legend, ResponsiveContainer
 } from "recharts";
-import NavManager from "./NavManager";
-import "../ManagerReports.css";
+import NavManager from "../NavManager/NavManager";
+import "./ManagerReports.css";
 
 export default function ManagerReports() {
     const [leads, setLeads] = useState([]);

@@ -1,0 +1,204 @@
+:root {
+    --turquoise-main: #00acac;
+    --turquoise-light: #a0ffffc7;
+    --gold: #e8ca6a;
+    --text-dark: #030303;
+    --white: #ffffff;
+}
+
+/* =========================
+   דף פרויקטים ראשי
+========================= */
+
+.home-page {
+    min-height: 100vh;
+    background-color: #ffffff;
+    padding: 40px 20px;
+    direction: rtl;
+    font-family: "Assistant", system-ui, sans-serif;
+}
+
+/* כותרת */
+.home-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.home-header h1 {
+    color: var(--text-dark);
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+}
+
+.home-header p {
+    color: #222;
+}
+
+/* =========================
+   גריד פרויקטים
+========================= */
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+/* כרטיס פרויקט */
+.project-card {
+    position: relative;
+    height: 500px;
+    border-radius: 16px;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease;
+}
+
+.project-card:hover {
+    transform: scale(1.05);
+}
+
+/* שכבת מידע */
+.project-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0, 168, 168, 0.95),
+        rgba(0, 122, 122, 0.5)
+    );
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 18px;
+    border: 2px solid var(--gold);
+}
+
+.project-overlay h2 {
+    margin: 0 0 6px;
+    font-size: 1.3rem;
+}
+
+.project-overlay p {
+    margin: 0 0 12px;
+    font-size: 0.95rem;
+}
+
+/* =========================
+   כפתורים (דף פתיחה סטייל)
+========================= */
+
+.project-button {
+    align-self: flex-start;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+
+    background: linear-gradient(90deg, #60a5fa, #34d399);
+    color: black;
+    font-weight: 600;
+
+    transition: 0.2s ease;
+    margin: 5px;
+}
+
+.project-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+/* כפתור פעיל */
+.project-button.active {
+    background: linear-gradient(90deg, #e8ca6a, #f4dd8b);
+    color: #111;
+}
+
+/* כפתור מנהל */
+.manager-button {
+    background: var(--turquoise-main);
+    color: black;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.manager-button:hover {
+    background: #00bbbb;
+}
+
+/* =========================
+   מודאל התחברות מנהל
+========================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    width: 420px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.form-title {
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 20px;
+}
+
+/* inputs */
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* כפתורי מודאל */
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.save-button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: #4caf50;
+    color: white;
+    cursor: pointer;
+}
+
+.back-button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: #f44336;
+    color: white;
+    cursor: pointer;
+}

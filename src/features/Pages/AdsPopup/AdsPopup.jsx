@@ -1,5 +1,5 @@
-
 import { useState, useEffect } from "react";
+import "./AdsPopup.css";
 
 const adsArray = [
     {
@@ -64,60 +64,54 @@ export default function AdsWithGallery() {
             setShowModal(true);
             setCoupon(coupons[Math.floor(Math.random() * coupons.length)]);
             setCurrentImage(0);
-        }, 180000); // כל 180 שניות
+        }, 180000);
+
         return () => clearInterval(interval);
     }, []);
 
     if (!currentAd || !showModal) return null;
 
-    const nextImage = () => setCurrentImage((currentImage + 1) % currentAd.images.length);
-    const prevImage = () => setCurrentImage((currentImage - 1 + currentAd.images.length) % currentAd.images.length);
+    const nextImage = () =>
+        setCurrentImage((currentImage + 1) % currentAd.images.length);
+
+    const prevImage = () =>
+        setCurrentImage((currentImage - 1 + currentAd.images.length) % currentAd.images.length);
+
     const copyCoupon = () => {
         navigator.clipboard.writeText(coupon);
         alert(`הקופון ${coupon} הועתק!`);
     };
 
     return (
-        <div style={{
-            position: "fixed", top: 0, left: 0, width: "100%", height: "100%",
-            backgroundColor: "rgba(0,0,0,0.7)", display: "flex",
-            alignItems: "center", justifyContent: "center", zIndex: 9999
-        }}>
-            <div style={{
-                backgroundColor: "#fdfcf7", padding: "25px", borderRadius: "15px",
-                maxWidth: "600px", width: "90%", textAlign: "center",
-                position: "relative", boxShadow: "0 10px 25px rgba(0,0,0,0.4)"
-            }}>
-                <button onClick={() => setShowModal(false)} style={{
-                    position: "absolute", top: "15px", right: "15px",
-                    background: "transparent", border: "none", fontSize: "1.5rem", cursor: "pointer"
-                }}>×</button>
+        <div className="overlay">
+            <div className="modal">
+                <button className="closeBtn" onClick={() => setShowModal(false)}>×</button>
 
-                <h2 style={{ marginBottom: "15px", fontSize: "1.8rem", fontWeight: "bold", color: "#222" }}>{currentAd.title}</h2>
-                <div style={{ position: "relative" }}>
-                    <img src={currentAd.images[currentImage]} alt={currentAd.title}
-                        style={{ width: "100%", borderRadius: "12px", marginBottom: "15px" }} />
-                    {currentAd.images.length > 1 && <>
-                        <button onClick={prevImage} style={{
-                            position: "absolute", top: "50%", left: "10px", transform: "translateY(-50%)",
-                            background: "rgba(0,0,0,0.5)", color: "#fff", border: "none",
-                            borderRadius: "50%", width: "35px", height: "35px", cursor: "pointer"
-                        }}>‹</button>
-                        <button onClick={nextImage} style={{
-                            position: "absolute", top: "50%", right: "10px", transform: "translateY(-50%)",
-                            background: "rgba(0,0,0,0.5)", color: "#fff", border: "none",
-                            borderRadius: "50%", width: "35px", height: "35px", cursor: "pointer"
-                        }}>›</button>
-                    </>}
+                <h2 className="title">{currentAd.title}</h2>
+
+                <div className="imageWrapper">
+                    <img
+                        src={currentAd.images[currentImage]}
+                        alt={currentAd.title}
+                        className="mainImage"
+                    />
+
+                    {currentAd.images.length > 1 && (
+                        <>
+                            <button className="navLeft" onClick={prevImage}>‹</button>
+                            <button className="navRight" onClick={nextImage}>›</button>
+                        </>
+                    )}
                 </div>
-                <p style={{ fontSize: "1rem", lineHeight: "1.6", color: "#555", marginBottom: "20px" }}>{currentAd.text}</p>
+
+                <p className="text">{currentAd.text}</p>
 
                 <h3>קופון אקראי לשימוש:</h3>
-                <div style={{ fontWeight: "bold", fontSize: "1.2rem", margin: "10px 0" }}>{coupon}</div>
-                <button onClick={copyCoupon} style={{
-                    padding: "10px 20px", backgroundColor: "#b5854c", color: "#fff",
-                    border: "none", borderRadius: "8px", cursor: "pointer", marginBottom: "10px"
-                }}>העתק קופון</button>
+                <div className="coupon">{coupon}</div>
+
+                <button className="copyBtn" onClick={copyCoupon}>
+                    העתק קופון
+                </button>
             </div>
         </div>
     );

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import NavManager from "./NavManager";
+import NavManager from "../NavManager/NavManager";
 import { useDispatch } from "react-redux";
+import "./DetailsForManager.css";
 
 export default function DetailsForManager() {
     const [view, setView] = useState(null);

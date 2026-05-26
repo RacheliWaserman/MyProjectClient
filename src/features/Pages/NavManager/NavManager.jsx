@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { setIsManager } from "./ProjectSlice";
+import { setIsManager } from "../../Store/ProjectSlice";
 import { useDispatch } from "react-redux";
+import "./NavManager.css";
 
 export default function NavManager() {
     const navigate = useNavigate();
