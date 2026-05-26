@@ -38,10 +38,17 @@ export default function NavManager() {
             </button>
 
             <button
-                className={isActive("/") ? "project-button" : "manager-button"}
-                onClick={() => navigate("/")}
+                className={isActive("/projects") ? "project-button" : "manager-button"}
+                onClick={() => navigate("/projects")}
             >
                 לפרויקטים
+            </button>
+
+             <button
+                className={isActive("/calender") ? "project-button" : "manager-button"}
+                onClick={() => navigate("/calendar")}
+            >
+                לוח שנה
             </button>
 
             <button className="manager-button" onClick={changeStatusManager}>

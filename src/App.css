@@ -992,3 +992,75 @@ h2 {
   background-color: #f9f9f9;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
+
+
+/*  */
+.status-chip.available {
+    background-color: #4CAF50; /* ירוק */
+    color: white;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.status-chip.sold {
+    background-color: #F44336; /* אדום */
+    color: white;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.succah-true {
+    color: #4CAF50;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.succah-false {
+    color: #F44336;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.dashboard-cards {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+    justify-content: center;
+}
+
+.dash-card {
+    width: 160px;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: 0.3s;
+}
+
+.dash-card:hover {
+    transform: translateY(-5px);
+}
+
+.dash-card h3 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.dash-card p {
+    margin: 5px 0 0;
+    font-size: 14px;
+}
+
+/* צבעים */
+.blue { background: #3498db; }
+.green { background: #2ecc71; }
+.red { background: #e74c3c; }
+.purple { background: #9b59b6; }
+.orange { background: #f39c12; }

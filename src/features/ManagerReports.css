@@ -1,0 +1,133 @@
+.reports-page {
+    padding: 24px;
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+.rtl {
+    direction: rtl;
+    text-align: right;
+}
+
+/* GRID */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+}
+
+/* WIDGET */
+.widget {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    transition: 0.25s ease;
+}
+
+.widget:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+/* FILTERS */
+.filters-bar {
+    display: flex;
+    gap: 12px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+}
+
+.filter-select,
+.filter-input {
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    outline: none;
+    transition: 0.2s;
+    font-size: 14px;
+}
+
+.filter-select:focus,
+.filter-input:focus {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.25);
+}
+
+/* LOADING / ERROR */
+.loading {
+    padding: 20px;
+    font-size: 16px;
+}
+
+.error {
+    padding: 20px;
+    color: #ef4444;
+}
+
+/* =========================
+   BASE CARD (יותר גדול ונקי)
+========================= */
+
+.widget {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 26px;
+    min-height: 120px; /* ⬅️ הופך לגדול יותר */
+    box-shadow:
+        10px 10px 25px rgba(0,0,0,0.06),
+        -6px -6px 15px rgba(255,255,255,0.9);
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.widget:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow:
+        14px 14px 30px rgba(0,0,0,0.10),
+        -6px -6px 15px rgba(255,255,255,0.95);
+}
+
+/* =========================
+   KPI COLORS (בלי פס בצד)
+========================= */
+
+.pastel-blue {
+    background: linear-gradient(145deg, #e0f2fe, #f8fbff);
+}
+
+.pastel-green {
+    background: linear-gradient(145deg, #dcfce7, #f6fff8);
+}
+
+.pastel-pink {
+    background: linear-gradient(145deg, #ffe4e6, #fff7f8);
+}
+
+.pastel-yellow {
+    background: linear-gradient(145deg, #fef9c3, #fffcf0);
+}
+
+.pastel-mint {
+    background: linear-gradient(145deg, #d1fae5, #f6fffb);
+}
+
+/* =========================
+   TEXT IMPROVEMENT
+========================= */
+
+.widget h3 {
+    font-size: 20px;
+    color: #475569;
+    margin: 0;
+}
+
+.widget h2 {
+    font-size: 32px; /* ⬅️ יותר גדול וברור */
+    margin-top: 10px;
+    color: #0f172a;
+}

@@ -9,28 +9,31 @@ import Manage from './features/projects/Manage';
 import About from './features/projects/About';
 import AdsPopup from './features/projects/AdsPopup';
 import { Bot } from './features/projects/Bot';
-
+import Calendar from './features/projects/Calendar';
+import LeadAppartments from './features/projects/LeadAppartments';
+import LuxuryLanding from './features/projects/LuxuryLanding';
 
 function App() {
-  
-  return(
-    <div> 
+
+  return (
+    <div>
       <Routes>
-        <Route path="" element={<Projects />} />
-        {/* <Route path="/appartments" element={<Appartments />} />  */}
+        <Route path="/projects" element={<Projects />} />
         <Route path="/appartments/:projectId" element={<Appartments />} />
         <Route path="/details" element={<DetailsForManager />} />
         <Route path="/navManager" element={<NavManager />} />
-        <Route path="/managerReports" element={<ManagerReports/>} />
-        {/* <Route path="/manage" element={<Manage/>} /> */}
-        <Route path="/about" element={<About/>} />
+        <Route path="/managerReports" element={<ManagerReports />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/lead-history" element={<LeadAppartments />}/>
+        <Route path="" element={<LuxuryLanding />}/>
       </Routes>
 
       <AdsPopup />
 
-  <Bot></Bot>
+      <Bot></Bot>
 
     </div>
-  ); 
+  );
 }
 export default App;

@@ -1,0 +1,55 @@
+.reports-page {
+    background: #f7f8fc;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+}
+
+/* ====== CARD 3D ====== */
+.card-3d {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transform-style: preserve-3d;
+}
+
+.card-3d:hover {
+    transform: perspective(800px) rotateX(6deg) rotateY(-6deg) scale(1.02);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.15);
+}
+
+/* ====== PASTEL COLORS ====== */
+.pastel-blue { background: #e0f2fe; }
+.pastel-green { background: #dcfce7; }
+.pastel-red { background: #fee2e2; }
+.pastel-yellow { background: #fef9c3; }
+.pastel-purple { background: #ede9fe; }
+
+/* ====== FILTER ====== */
+.filters-bar {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.soft-select {
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+}
+
+.refresh-btn {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #93c5fd;
+    border: none;
+    cursor: pointer;
+}

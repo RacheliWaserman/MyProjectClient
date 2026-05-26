@@ -1,0 +1,405 @@
+/*--------------------------------------------
+לוח שנה - עיצוב מודרני לפי צבעי פרויקט
+--------------------------------------------*/
+:root {
+    --turquoise-main: #00a8a8;
+    --gold: #d4af37;
+    --red-error: #f44336;
+    --bg-light: #f9f9f9;
+    --text-dark: #333;
+    --cell-hover: #e0f7f7;
+}
+
+.calendar-container {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 10px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 15px;
+    margin-bottom: 20px;
+}
+
+.nav-button {
+    background: var(--turquoise-main);
+    color: white;
+    font-size: 1.5rem;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nav-button:hover {
+    background: #008080;
+    transform: scale(1.1);
+}
+
+h2 {
+    color: var(--turquoise-main);
+    font-weight: 600;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+.calendar-cell {
+    background: var(--bg-light);
+    padding: 10px;
+    border-radius: 12px;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+}
+
+.calendar-cell.today {
+    border: 2px solid var(--turquoise-main);
+}
+
+.calendar-cell:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: var(--cell-hover);
+}
+
+.calendar-day {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.calendar-events {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.event-chip {
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: white;
+    transition: all 0.2s ease;
+}
+
+.event-chip.lead {
+    background: #007bff;
+}
+
+.event-chip.buyer {
+    background: #00a8a8;
+}
+
+.event-chip.meeting {
+    background: var(--turquoise-main);
+}
+
+.event-chip.event {
+    background: var(--gold);
+    color: var(--text-dark);
+}
+
+.event-chip:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+}
+
+.add-button {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: var(--gold);
+    color: var(--text-dark);
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.add-button:hover {
+    background: #c9971e;
+    transform: scale(1.1);
+}
+
+.big-add-button {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    font-size: 2rem;
+    border-radius: 50%;
+    border: none;
+    background: var(--turquoise-main);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+}
+
+.big-add-button:hover {
+    transform: scale(1.1);
+    background: #008080;
+}
+
+/*--------------------------------------------
+מודאל
+--------------------------------------------*/
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    width: 400px;
+    max-width: 90%;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modal h2 {
+    color: var(--turquoise-main);
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.modal-content {
+    margin-bottom: 20px;
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+    outline: none;
+    border-color: var(--turquoise-main);
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.save-button,
+.back-button {
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    border: none;
+    flex: 1;
+    transition: all 0.2s ease;
+}
+
+.save-button {
+    background: var(--turquoise-main);
+    color: white;
+}
+
+.save-button:hover {
+    background: #008080;
+}
+
+.back-button {
+    background: var(--red-error);
+    color: white;
+}
+
+.back-button:hover {
+    background: #c63727;
+}
+
+.add-button {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: var(--gold);
+    color: var(--text-dark);
+    border: none;
+    border-radius: 50%;
+    /* עושה אותו עיגול */
+    width: 28px;
+    height: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    /* מרכז את הסימן + */
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.add-button:hover {
+    background: #c9971e;
+    transform: scale(1.1);
+}
+
+/*--------------------------------------------
+כפתור קטן
+--------------------------------------------*/
+.add-small-button {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: var(--gold);
+    color: var(--text-dark);
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.add-small-button:hover {
+    background: #c9971e;
+    transform: scale(1.1);
+}
+
+/* =========================
+SIDEBAR LIKE GOOGLE CALENDAR
+========================= */
+
+.calendar-sidebar {
+  position: fixed;
+  right: 20px;
+  top: 120px;
+  width: 240px;
+  background: white;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+.calendar-sidebar h3 {
+  margin: 0 0 10px 0;
+  color: var(--turquoise-main);
+}
+
+.today-event-card {
+  background: #f3fafa;
+  border-left: 4px solid var(--turquoise-main);
+  padding: 8px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.today-event-card .time {
+  font-size: 11px;
+  color: gray;
+}
+
+.today-event-card .name {
+  font-weight: bold;
+}
+
+/* badge on calendar day */
+.day-badge {
+  background: var(--gold);
+  color: black;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 20px;
+  margin-left: 6px;
+}
+
+/* loader */
+.mini-loader {
+  font-size: 12px;
+  color: gray;
+}
+
+/* empty state */
+.empty-day {
+  font-size: 13px;
+  color: gray;
+  text-align: center;
+  padding: 10px;
+}
+
+/*  */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 10px;
+  color: white;
+  z-index: 2000;
+  font-size: 14px;
+  animation: fadeIn 0.3s ease;
+}
+
+.toast.success { background: #00a8a8; }
+.toast.error { background: #f44336; }

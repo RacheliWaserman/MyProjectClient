@@ -19,6 +19,10 @@ export default function DetailsForManager() {
     const [searchLead, setSearchLead] = useState("");
     const dispatch = useDispatch()
 
+    const [selectedLead, setSelectedLead] = useState(null);
+    const [contractFile, setContractFile] = useState(null);
+    const [showContractUpload, setShowContractUpload] = useState(false);
+
     const exportCSV = (dataset, filename) => {
         if (!dataset || dataset.length === 0) {
             alert("אין נתונים לייצוא");
@@ -64,11 +68,18 @@ export default function DetailsForManager() {
     };
 
     const filteredData = useMemo(() => {
-        return data.filter((item) =>
-            JSON.stringify(item).toLowerCase().includes(search.toLowerCase())
-        );
+        if (!search) return data;
+
+        const query = search.toLowerCase();
+
+        return data.filter((item) => {
+            return Object.values(item).some((val) =>
+                String(val).toLowerCase().includes(query)
+            );
+        });
     }, [data, search]);
 
+   
     const getAllAppartmentsForCurrentLead = async (leadId, lastName, firstName) => {
         try {
             const res = await axios.get(
@@ -122,7 +133,7 @@ export default function DetailsForManager() {
                 // רענון הנתונים
                 axios.get("https://localhost:7199/api/Appartment/getallAppartments").then(res => {
                     var appartmentsFromServer = res.data
-                    dispatch(setAppartments(appartmentsFromServer))
+                    dispatch(setApartments(appartmentsFromServer))
                     setApartments(appartmentsFromServer)
                 });
             })
@@ -145,43 +156,146 @@ export default function DetailsForManager() {
         }
     };
 
-    const convertLeadToCustomer = async (lead) => {
+
+    const convertLeadToCustomerWithContract = async (lead) => {
+        if (!contractFile) {
+            alert("יש להוסיף חוזה קניה לפני שמירת הלקוח.");
+            return;
+        }
+
         try {
-            // 1. הוספה כלקוח
-            await axios.post("https://localhost:7199/api/BuyerDetails/AddCustomer", {
-                ...lead,
-                appartmentId: selectedApartment.id
+            const formData = new FormData();
+            formData.append("contract", contractFile);
+
+            // 1️⃣ שליחת החוזה לשרת
+            const url = `https://localhost:7199/api/Buyer/AddContract?leadId=${lead.id}&apartmentId=${selectedApartment.id}`;
+            const contractRes = await axios.post(url, formData);
+            const contractPath = contractRes.data.contractPath;
+
+            // 2️⃣ המרת המתעניין ללקוח
+            await axios.post("https://localhost:7199/api/BuyerDetails/AddBuyerDetails", {
+                id: lead.id,
+                firstName: lead.firstName,
+                lastName: lead.lastName,
+                birthDate: lead.birthDate,
+                phone: lead.phone,
+                email: lead.email,
             });
 
-            // 2. מחיקה ממתעניינים
-            // await axios.delete("https://localhost:7199/api/Leads/DeleteLead", {
-            //     params: { leadId: lead.id }
-            // });
+            await axios.post("https://localhost:7199/api/Buyer/AddBuyer", {
+                BuyerId: lead.id,
+                appartmentId: selectedApartment.id,
+                SaleDate: new Date(),
+                Price: selectedApartment.price,
+                ContractNum: "" + selectedApartment.id,
+                ContractPath: contractPath
+            });
 
-            // 3. עדכון סטטוס הדירה
+            // 3️⃣ עדכון סטטוס הדירה ל־נמכרה ב־backend
             await axios.put("https://localhost:7199/api/Appartment/updateAppartment", {
                 ...selectedApartment,
-                status: false // נמכרה
+                status: false
             });
 
-            // 4. רענון הדירות
-            const res = await axios.get("https://localhost:7199/api/Appartment/getallAppartments");
-            setApartments(res.data);
-            setShowStatusModal(false);
-            setSelectedApartment(null);
+            // 4️⃣ מחיקת הדירה מכל המתעניינים
+            const leadsRes = await axios.get(
+                "https://localhost:7199/api/Leads/GetAllLeadOfCurrentAppartments",
+                { params: { apartmentId: selectedApartment.id } }
+            );
 
-            alert(`המתעניין ${lead.firstName} ${lead.lastName} הפך ללקוח והדירה נמכרה`);
+            const leadsList = leadsRes.data || [];
+
+            await Promise.all(
+                leadsList.map(l =>
+                    axios.put("https://localhost:7199/api/Leads/RemoveApartmentFromLead", {
+                        leadId: l.id,
+                        apartmentId: selectedApartment.id
+                    })
+                )
+            );
+
+            // 5️⃣ עדכון מיידי של ה־state המקומי במקום לחכות ל־GET נוסף
+            setApartments(prev =>
+                prev.map(ap =>
+                    ap.id === selectedApartment.id
+                        ? { ...ap, status: false } // מסמן את הדירה כנמכרה
+                        : ap
+                )
+            );
+
+            // 6️⃣ ניקוי משתנים בממשק
+            setShowStatusModal(false);
+            setContractFile(null);
+            setShowContractUpload(false);
+            setSelectedLead(null);
+
+            alert(`המתעניין ${lead.firstName} ${lead.lastName} הפך ללקוח והדירה נמכרה.`);
         } catch (err) {
-            console.error("שגיאה בתהליך ההמרה:", err);
+            console.error("שגיאה בהמרת מתעניין ללקוח עם חוזה:", err);
             alert("שגיאה בתהליך – לא כל השינויים בוצעו. אנא נסה שוב.");
         }
     };
+
+    {/* פונקציה להצגת ערכים בטבלה */ }
+    const renderCellValue = (key, val) => {
+        if (key === "status") {
+            return (
+                <span
+                    style={{
+                        fontWeight: "bold",
+                        padding: "4px 8px",
+                        borderRadius: "6px",
+                        color: "white",
+                        backgroundColor: val ? "green" : "red",
+                    }}
+                >
+                    {val ? "פנוי" : "נמכר"}
+                </span>
+            );
+        }
+        if (key === "succah") {
+            return (
+                <span
+                    style={{
+                        fontWeight: "bold",
+                        fontSize: "1.2rem",
+                        color: val ? "green" : "red",
+                    }}
+                >
+                    {val ? "✔️" : "❌"}
+                </span>
+            );
+        }
+        return String(val);
+    };
+
+    const viewContract = (apartmentId) => {
+        // בפתיחת חלון חדש עם URL של ה-API שמחזיר PDF
+        const url = `https://localhost:7199/api/Buyer/GetContractByBuyerId?appartmentId=${apartmentId}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+    };
+
+    const getAllAppartmentsForCurrentBuyer = async (buyerId) => {
+        try {
+            const res = await axios.get(
+                "https://localhost:7199/api/Buyer/GetAllBuyerAppartmentsByBuyerId",
+                {
+                    params: { buyerId },
+                }
+            );
+            setData(res.data || []);
+            console.log(res.data);
+
+            setView("apartments");
+            // setCurrentBuyerName(`${firstName} ${lastName}`);
+        } catch (err) {
+            console.error(err);
+            setData([]);
+        }
+    };
+
     return (
         <div className="detailsForManager-Page">
-            <h3>להוסיף אפשרות של הצגת חוזה וטופס,
-                הוספת סינון(קיימת פונקציה-להוסיף בRETURN),
-                להוסיף אפשרות של שינוי סטטוס דירה
-            </h3>
             <header className="details-header">
                 <div>
                     <h1>צפיה בנתונים</h1>
@@ -189,7 +303,6 @@ export default function DetailsForManager() {
                 </div>
                 <NavManager />
             </header>
-
             <hr></hr>
 
             {/* כפתורי בחירה */}
@@ -242,7 +355,7 @@ export default function DetailsForManager() {
             {view === "apartments" && (
                 <div className="table-wrapper">
                     <h2>דירות</h2>
-                    <button className="manager-button" onClick={() => exportCSV(apartments, "apartments.csv")}> Excel </button>
+                    <button className="manager-button" onClick={() => exportCSV(apartments, "apartments.csv")}> Excel ⬇️</button>
                     {filteredData.length === 0 ? (
                         <div className="no-results">לא נמצאו נתונים</div>
                     ) : (
@@ -255,13 +368,13 @@ export default function DetailsForManager() {
                                     <th>🚪 מספר דירה בקומה</th>
                                     <th>🛏️ מספר חדרים</th>
                                     <th>📏 גודל דירה (מ"ר)</th>
-                                    <th>💰 מחיר למטר (מ"ר)</th>
-                                    <th>💵 מחיר סופי (₪)</th>
+                                    <th>🏡 גודל מרפסת (מ"ר)</th>
                                     <th>🌿 סוכה</th>
+                                    <th>💵 מחיר סופי (₪)</th>
+                                    <th>💰 מחיר למטר (מ"ר)</th>
                                     <th>📌 סטטוס</th>
                                     <th>👤 מתעניינים / לקוחות</th>
                                     <th>✏️ עדכן דירה</th>
-                                    <th></th>
                                 </tr>
                             </thead>
 
@@ -269,38 +382,49 @@ export default function DetailsForManager() {
                                 {filteredData.map((item, i) => (
                                     <tr key={i}>
                                         {Object.entries(item).map(([key, val], j) => (
-                                            <td key={j}>
-                                                {key === "status" ? (
-                                                    <span
-                                                        className={val ? "status-chip available" : "status-chip sold"}
-                                                    >
-                                                        {val ? "פנוי" : "נמכר"}
-                                                    </span>
-                                                ) : (
-                                                    String(val)
-                                                )}
-                                            </td>
+                                            <td key={j}>{renderCellValue(key, val)}</td>
                                         ))}
                                         <td>
-                                            <button
-                                                className="manager-button"
-                                                onClick={() => getAllLeadsOrBuyersOfCurrentAppartment(item.id, item.status)}
-                                            >
-                                                מתעניינים / לקוחות
-                                            </button>
+                                            {item.status ? (
+                                                <button
+                                                    className="manager-button"
+                                                    onClick={() => getAllLeadsOrBuyersOfCurrentAppartment(item.id, item.status)}
+                                                >
+                                                    מתעניינים
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    className="manager-button"
+                                                    onClick={() => getAllLeadsOrBuyersOfCurrentAppartment(item.id, item.status)}
+                                                >
+                                                    לקוח
+                                                </button>
+                                            )}
                                         </td>
                                         <td>
-                                            <button
-                                                className="manager-button"
-                                                disabled={!item.status} // אם הדירה נמכרה, הכפתור לא פעיל
-                                                onClick={() => {
-                                                    setSelectedApartment(item);
-                                                    setShowUpdateForm(true);
-                                                }}
-                                            >
-                                                עדכן דירה
-                                            </button>
+                                            {item.status && (
+                                                <button
+                                                    className="manager-button"
+                                                    onClick={() => {
+                                                        setSelectedApartment(item);
+                                                        setShowUpdateForm(true);
+                                                    }}
+                                                >
+                                                    עדכן דירה
+                                                </button>
+                                            )}
+                                            {/* הכפתור יוצג רק אם הדירה נמכרה */}
+                                            {!item.status && (
+
+                                                <button
+                                                    className="manager-button"
+                                                    onClick={() => viewContract(item.id)}
+                                                >
+                                                    הצג חוזה
+                                                </button>
+                                            )}
                                         </td>
+
                                     </tr>
                                 ))}
                             </tbody>
@@ -312,8 +436,8 @@ export default function DetailsForManager() {
             {/* מתעניינים */}
             {view === "leads" && (
                 <div className="table-wrapper">
-                    <h2>מתעניינים</h2>
-                    <button className="manager-button" onClick={() => exportCSV(data, "leads.csv")}> Excel </button>
+                    <h2>מתעניינים </h2>
+                    <button className="manager-button" onClick={() => exportCSV(data, "leads.csv")}> Excel ⬇️</button>
                     {filteredData.length === 0 ? (
                         <div className="no-results">לא נמצאו נתונים</div>
                     ) : (
@@ -332,7 +456,7 @@ export default function DetailsForManager() {
                             <tbody>
                                 {filteredData.map((item, i) => (
                                     <tr key={i}>
-                                        {Object.values(item).map((val, j) => (
+                                        {Object.entries(item).map(([key, val], j) => (
                                             <td key={j}>{String(val)}</td>
                                         ))}
                                         <td>
@@ -375,7 +499,7 @@ export default function DetailsForManager() {
                                 {filteredData.map((item, i) => (
                                     <tr key={i}>
                                         {Object.entries(item).map(([key, val], j) => (
-                                            <td key={j}>{String(val)}</td>
+                                            <td key={j}>{renderCellValue(key, val)}</td>
                                         ))}
                                         {/* <td>
                                             <button
@@ -404,14 +528,15 @@ export default function DetailsForManager() {
                             <thead>
                                 <tr>
                                     <th>🏢 מס' דירה</th>
-                                    <th>🏗️ בניין</th>
+                                    <th>🏗️ מס' בניין</th>
                                     <th>⬆️ קומה</th>
-                                    <th>🚪 דירה בקומה</th>
-                                    <th>🛏️ חדרים</th>
-                                    <th>📏 מ"ר</th>
-                                    <th>💰 מחיר למ"ר</th>
-                                    <th>💵 מחיר סופי</th>
+                                    <th>🚪 מספר דירה בקומה</th>
+                                    <th>🛏️ מספר חדרים</th>
+                                    <th>📏 גודל דירה (מ"ר)</th>
+                                    <th>🏡 גודל מרפסת (מ"ר)</th>
                                     <th>🌿 סוכה</th>
+                                    <th>💵 מחיר סופי (₪)</th>
+                                    <th>💰 מחיר למטר (מ"ר)</th>
                                     <th>📌 סטטוס</th>
                                     {/* <th>👤 הצג חוזה / פרטים</th> */}
                                 </tr>
@@ -420,16 +545,8 @@ export default function DetailsForManager() {
                                 {filteredData.map((item, i) => (
                                     <tr key={i}>
                                         {Object.entries(item).map(([key, val], j) => (
-                                            <td key={j}>{String(val)}</td>
+                                            <td key={j}>{renderCellValue(key, val)}</td>
                                         ))}
-                                        {/* <td>
-                                            <button
-                                                className="manager-button"
-                                                onClick={() => sendContactLead(item.id)}
-                                            >
-                                                הצג טופס
-                                            </button>
-                                        </td> */}
                                     </tr>
                                 ))}
                             </tbody>
@@ -442,7 +559,7 @@ export default function DetailsForManager() {
             {view === "customers" && (
                 <div className="table-wrapper">
                     <h2>לקוחות</h2>
-                    <button className="manager-button" onClick={() => exportCSV(data, "customers.csv")}> Excel </button>
+                    <button className="manager-button" onClick={() => exportCSV(data, "customers.csv")}> Excel ⬇️</button>
                     {filteredData.length === 0 ? (
                         <div className="no-results">לא נמצאו נתונים</div>
                     ) : (
@@ -455,18 +572,23 @@ export default function DetailsForManager() {
                                     <th>🎂 תאריך לידה</th>
                                     <th>📞 טלפון</th>
                                     <th>📧 דוא"ל</th>
-                                    <th>🏢 הצג חוזה</th>
+                                    {/* <th>🏢 הצג חוזה</th> */}
+                                    <th>🏢 הצג דירות</th>
+
                                 </tr>
                             </thead>
                             <tbody>
                                 {filteredData.map((item, i) => (
                                     <tr key={i}>
                                         {Object.entries(item).map(([key, val], j) => (
-                                            <td key={j}>{String(val)}</td>
+                                            <td key={j}>{renderCellValue(key, val)}</td>
                                         ))}
-                                        <td>
-                                            <button className="manager-button">הצג חוזה</button>
-                                        </td>
+                                        <button
+                                            className="manager-button"
+                                            onClick={() => getAllAppartmentsForCurrentBuyer(item.id)}
+                                        >
+                                            הצג דירות
+                                        </button>
                                     </tr>
                                 ))}
                             </tbody>
@@ -495,7 +617,7 @@ export default function DetailsForManager() {
                                 {filteredData.map((item, i) => (
                                     <tr key={i}>
                                         {Object.entries(item).map(([key, val], j) => (
-                                            <td key={j}>{String(val)}</td>
+                                            <td key={j}>{renderCellValue(key, val)}</td>
                                         ))}
                                         <td>
                                             <button className="manager-button">הצג חוזה</button>
@@ -525,7 +647,7 @@ export default function DetailsForManager() {
                         {/* בדיקה אם הדירה נמכרה */}
                         {!selectedApartment.status ? (
                             <div className="sold-message">
-                                <p>לא ניתן לעדכן גירה מכורה..</p>
+                                <p>לא ניתן לעדכן דירה מכורה..</p>
                                 <button className="back-button" onClick={() => setShowUpdateForm(false)}>סגור</button>
                             </div>
                         ) : (
@@ -602,26 +724,42 @@ export default function DetailsForManager() {
 
                         {/* רשימת מתעניינים מסוננת */}
                         <div className="leads-grid">
-                            {apartmentLeads
-                                .filter(lead =>
-                                    lead.firstName.toLowerCase().includes(searchLead.toLowerCase()) ||
-                                    lead.lastName.toLowerCase().includes(searchLead.toLowerCase()) ||
-                                    lead.id.toString().includes(searchLead) ||
-                                    (lead.email && lead.email.toLowerCase().includes(searchLead.toLowerCase()))
-                                )
-                                .map((lead) => (
-                                    <div key={lead.id} className="lead-card">
-                                        <p><strong>שם:</strong> {lead.firstName} {lead.lastName}</p>
-                                        <p><strong>ת"ז:</strong> {lead.id}</p>
-                                        <p><strong>דוא"ל:</strong> {lead.email}</p>
+                            {apartmentLeads.map((lead) => (
+                                <div key={lead.id} className="lead-card">
+                                    <p><strong>שם:</strong> {lead.firstName} {lead.lastName}</p>
+                                    <p><strong>ת"ז:</strong> {lead.id}</p>
+                                    <p><strong>דוא"ל:</strong> {lead.email}</p>
+
+                                    {/* כפתור הפוך ללקוח */}
+                                    {!showContractUpload || selectedLead?.id !== lead.id ? (
                                         <button
                                             className="manager-button"
-                                            onClick={() => convertLeadToCustomer(lead)}
+                                            onClick={() => setSelectedLead(lead)}
+                                            style={{ display: selectedLead?.id === lead.id ? "none" : "inline-block" }}
                                         >
                                             הפוך ללקוח
                                         </button>
-                                    </div>
-                                ))}
+                                    ) : null}
+
+                                    {/* שדה העלאת חוזה */}
+                                    {selectedLead?.id === lead.id && (
+                                        <div className="input-group">
+                                            <label>הוסף חוזה קניה (PDF חובה):</label>
+                                            <input
+                                                type="file"
+                                                accept="application/pdf"
+                                                onChange={e => setContractFile(e.target.files[0])}
+                                            />
+                                            <button
+                                                className="manager-button"
+                                                onClick={() => convertLeadToCustomerWithContract(selectedLead)}
+                                            >
+                                                אשר הפיכה ללקוח
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
                         </div>
 
                         <button className="back-button" onClick={() => setShowStatusModal(false)}>סגור</button>

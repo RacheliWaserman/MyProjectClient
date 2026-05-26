@@ -45,6 +45,6 @@ const ProjectSlice = createSlice({
 });
 
 // ייצוא הפעולות שניתן להשתמש בהן בקוד
-export const {  addProject, setProject, addAppartment, setIsManager, setAppartments, setLeads} = ProjectSlice.actions;
+export const {  addProject, setProject, addAppartment, setIsManager, setAppartments} = ProjectSlice.actions;
 // ייצוא ה-reducer
 export default ProjectSlice.reducer;

@@ -33,6 +33,19 @@ export default function Appartments() {
         setFilters((prev) => ({ ...prev, [name]: value }));
     };
 
+// const viewLeadApartments = async (leadId) => {
+//     try {
+//         const res = await axios.get("https://localhost:7199/api/Leads/GetAllLeadAppartments", {
+//             params: { leadId }
+//         });
+//         setAppartments(res.data); // או סטייט נפרד אם רוצים לא לערבב עם הדירות הרגילות
+//         setView("leadAppartments"); // מצב מיוחד להצגה
+//     } catch (err) {
+//         console.error("Error loading lead appartments:", err);
+//         alert("שגיאה בטעינת הדירות של המתעניין");
+//     }
+// };
+
     const filteredApartments = useMemo(() => {
         const buildingsOfProject = buildings.filter(b => b.projectId === numericProjectId).map(b => b.id);
         return appartments.filter(apt => buildingsOfProject.includes(apt.buildingId))
@@ -139,6 +152,12 @@ export default function Appartments() {
                             >
                                 אודות
                             </button>
+                            {/* <button
+    className="manager-button"
+    onClick={() => viewLeadApartments(interestedPerson.Id)}
+>
+    הצג כל הדירות שהתעניינתי בהן
+</button> */}
                         </>
                     )}
                 </div>
@@ -351,6 +370,35 @@ export default function Appartments() {
                     </div>
                 </div>
             )}
+
+            {/* {view === "leadAppartments" && appartments.length > 0 && (
+    <table className="apartments-table">
+        <thead>
+            <tr>
+                <th>מס' דירה</th>
+                <th>בניין</th>
+                <th>קומה</th>
+                <th>מספר חדרים</th>
+                <th>גודל (מ"ר)</th>
+                <th>מחיר</th>
+                <th>סטטוס</th>
+            </tr>
+        </thead>
+        <tbody>
+            {appartments.map((apt) => (
+                <tr key={apt.id}>
+                    <td>{apt.id}</td>
+                    <td>{apt.buildingId}</td>
+                    <td>{apt.floor}</td>
+                    <td>{apt.numOfRooms}</td>
+                    <td>{apt.appartmentSize}</td>
+                    <td>{apt.price.toLocaleString()}</td>
+                    <td>{apt.status ? "פנוי" : "נמכר"}</td>
+                </tr>
+            ))}
+        </tbody>
+    </table>
+)} */}
         </div>
     );
 }
